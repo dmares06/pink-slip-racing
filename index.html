@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pink Slip street racing</title>
+<meta name="claude:search" content="A 3D street racing game built with three.js. Pick a sports car, put up a cash stake or the car itself, and race rivals through live traffic in a city, mountains, a beach town, desert, countryside or harbor. Win money for cars, tuning, turbo and weapon packs, or take on high-stakes missions. Similar to Need for Speed or Burnout, with cockpit view, crashes, weather and night racing.">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body class="menu">
+<canvas id="view" aria-label="Game view"></canvas>
+
+<header id="bar">
+  <button id="logo" data-act="tab" data-v="race" aria-label="Pink Slip, race menu">Pink Slip</button>
+  <nav id="nav" aria-label="Sections"></nav>
+  <div id="cash" aria-live="polite"></div>
+</header>
+<main id="panel"><p class="boot">Opening the garage…</p></main>
+<section id="tag" aria-label="Selected car"></section>
+
+<div id="hud" hidden>
+  <div id="pos"><b id="place"></b><span id="lap"></span></div>
+  <ol id="board"></ol>
+  <div id="mid"><div id="goal"></div><div id="time"></div><div id="meter" hidden><i></i><span></span></div></div>
+  <canvas id="map" width="320" height="320" aria-hidden="true"></canvas>
+  <div id="msgs" aria-live="polite"></div>
+  <div id="big"></div>
+  <div id="names" aria-hidden="true"></div>
+  <div id="arms"></div>
+  <div id="gauge">
+    <div id="speed"><b>0</b><span></span><em>1</em></div>
+    <div class="row" id="revs"><i></i></div>
+    <div class="row" id="nos"><i></i><span>Nitro</span></div>
+    <div class="row" id="hp"><i></i><span>Body</span></div>
+  </div>
+  <button id="pauseBtn" data-act="pause" aria-label="Pause">II</button>
+  <div id="touch" hidden>
+    <button data-t="left" aria-label="Steer left">◀</button><button data-t="right" aria-label="Steer right">▶</button>
+    <button data-t="fire">Fire</button><button data-t="hand">Drift</button><button data-t="brake">Brake</button><button data-t="nitro">Nitro</button>
+  </div>
+</div>
+<div id="over" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

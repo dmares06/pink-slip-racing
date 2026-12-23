@@ -1,0 +1,16 @@
+import { registerHooks } from 'module'; import { pathToFileURL } from 'url'; import path from 'path';
+const V = pathToFileURL(path.resolve('vendor/three') + '/').href;
+registerHooks({ resolve(s, c, n) { if (s === 'three') return n(V + 'three.module.js', c); if (s.startsWith('three/addons/')) return n(V + s.slice(6), c); return n(s, c); } });
+const { COURSES, courseById, diffById, carById, defaultLook, MISSIONS } = await import('../js/data.js'); const { Track } = await import('../js/track.js');
+// Runs full races with an AI in the player's seat. Usage: node test/sim.mjs [filter]
+const { Race, pickRivals, parTime } = await import('../js/race.js'); const { statsFor } = await import('../js/physics.js');
+const f = process.argv[2] || ''; let fail = 0;
+const why = {}; const run = (label, cfg, max) => { const T = new Track(cfg.course), c = { easy: 0, medium: 0, hard: 0, wreck: 0, imp: 0 }, def = carById(cfg.car); const works = [80, 200].filter(i => i < T.n - 30 && !T.tunnel[i]).map(i => ({ i, s: 1, lat0: T.half * .4, lat1: T.wall }));
+  const R = new Race({ track: T, works, breakables: [], mode: cfg.mode, mission: cfg.mission, laps: T.diff.laps, weather: cfg.weather || 'clear', combat: cfg.combat ?? true, traffic: true, assist: true, player: { def, up: {}, look: defaultLook(def) }, rivals: cfg.mission ? [] : pickRivals(cfg.course.id, cfg.mode === 'trial' ? 0 : T.diff.grid, 1, T.diff.id), ammo: { rocket: 2, turbo: 1 }, seed: cfg.seed || 3 }, (n, e, by) => { if (n === 'wreck') { c.wreck++; const k = !by ? 'wall/hp' : by.kind || (by.type ? 'traffic' : '?'); why[k] = (why[k] || 0) + 1; } if (n === 'impact') c.imp++; }); R.auto = true; R.autoSkill = cfg.skill;  R.target = parTime(T, statsFor(def), T.diff.laps, 1);
+  let t = 0, bad = null; while (R.state !== 'done' && t < max) { R.update(1 / 60, { throttle: 1, brake: 0, steer: 0 }); t += 1 / 60; for (const e of R.entries) if (![e.v.x, e.v.z, e.v.y, e.v.yaw, e.v.vx].every(Number.isFinite)) bad = 'NaN ' + e.name; if (bad) break; }
+  const ok = R.state === 'done' && !bad; if (!ok) fail++; const pr = R.rank.map(e => Math.round(e.v.prog)); console.log(ok ? 'ok  ' : 'FAIL', label.padEnd(26), bad || (R.result ? `${R.result.why} ${R.result.time.toFixed(0)}s place ${R.result.place}` : 'no result'), `par ${R.target.toFixed(0)}s wrecks ${c.wreck} hits ${c.imp} me ${R.stats.wrecks} near ${R.stats.near} top ${(R.stats.top * 3.6).toFixed(0)} spread ${pr[0]}..${pr[pr.length - 1]}`); };
+const carFor = { easy: 'vesper', medium: 'norden', hard: 'strada' };
+for (const c of COURSES) if (c.id.includes(f)) run(c.id, { course: c, mode: 'circuit', car: carFor[c.diff] }, 500);
+if (!f || f === 'modes') { run('knockout', { course: courseById('city-medium-1'), mode: 'knockout', car: 'norden' }, 400); run('trial', { course: courseById('beach-easy-1'), mode: 'trial', car: 'vesper' }, 400); }
+if (!f || f === 'mission' || MISSIONS.some(m => m.id === f)) for (const m of MISSIONS) if (!MISSIONS.some(x => x.id === f) || m.id === f) run('mission ' + m.id, { course: courseById(m.course), mission: m, weather: m.weather, car: m.drive || (m.course.includes('easy') ? 'kaido' : 'strada') }, 300);
+console.log('wreck causes', JSON.stringify(why)); console.log('failures', fail); process.exitCode = fail ? 1 : 0;

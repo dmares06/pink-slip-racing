@@ -1,0 +1,4 @@
+<!DOCTYPE html><body style="margin:0"><script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script><script type="module">
+import * as THREE from 'three';import {Crowd} from '../js/people.js';import {makeRng} from '../js/util.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(1600,900);document.body.append(r.domElement);r.toneMapping=THREE.AgXToneMapping;const s=new THREE.Scene();s.background=new THREE.Color('#9ab');s.add(new THREE.HemisphereLight('#cde','#876',1.4));const l=new THREE.DirectionalLight('#fff',3);l.position.set(3,5,4);s.add(l);
+const c=new Crowd(makeRng(3));for(let i=0;i<9;i++)c.add(i*.8-3.2,0,0,i*.7,i%3,3);c.build(s);c.time.value=.6;c.player.value.set(0,0,90);const cam=new THREE.PerspectiveCamera(24,16/9,.1,100);cam.position.set(0,1.3,7.6);cam.lookAt(0,.95,0);r.render(s,cam);console.info(r.info.render.triangles/9);window.done=1</script>

@@ -1,0 +1,8 @@
+<!DOCTYPE html><body style="margin:0"><script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"./tmp/jsm/"}}</script><script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
+const q=new URLSearchParams(location.search),r=new THREE.WebGLRenderer({antialias:true});r.setSize(1600,900);document.body.append(r.domElement);r.toneMapping=THREE.ACESFilmicToneMapping;
+const s=new THREE.Scene();s.background=new THREE.Color(0x9aa3ab);const env=new THREE.Scene();env.background=new THREE.Color(0x556677);const P=(x,y,z,w,h)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(4,4,4),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)};P(0,9,0,14,4);P(9,4,4,3,6);P(-9,4,-4,3,6);
+s.environment=new THREE.PMREMGenerator(r).fromScene(env,.02).texture;const d=new THREE.DirectionalLight(0xffffff,2);d.position.set(5,10,6);s.add(d);
+const g=await new GLTFLoader().loadAsync('tmp/'+(q.get('f')||'car.glb'));const hide=(q.get('hide')||'').split(',').filter(Boolean);
+[[.7,-4,2],[2.6,4,2],[1.57,-4,-2],[3.14,4,-2]].forEach(([a,x,y],i)=>{const c=g.scene.clone();c.traverse(o=>{if(hide.some(h=>o.name.includes(h)))o.visible=false});const p=new THREE.Group();p.add(c);c.rotation.y=a;p.position.set((i%2?1:-1)*2.7,i<2?0:-2.6,0);s.add(p)});
+const cam=new THREE.PerspectiveCamera(20,16/9,.1,100);cam.position.set(0,2.2,15);cam.lookAt(0,-.7,0);r.render(s,cam);window.done=1</script>

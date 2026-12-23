@@ -1,0 +1,12 @@
+{
+  "name": "pink-slip",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node test/serve.mjs 8080",
+    "test": "node test/tracks.mjs && node test/sim.mjs"
+  },
+  "devDependencies": {
+    "three": "^0.187.0"
+  }
+}

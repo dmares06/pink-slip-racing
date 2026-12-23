@@ -1,0 +1,7 @@
+// Mission success rate for drivers of different skill: node test/fair.mjs [mission id]
+import { registerHooks } from 'module'; import { pathToFileURL } from 'url'; import path from 'path';
+const V = pathToFileURL(path.resolve('vendor/three') + '/').href;
+registerHooks({ resolve(s, c, n) { if (s === 'three') return n(V + 'three.module.js', c); return n(s, c); } });
+const { courseById, carById, defaultLook, MISSIONS } = await import('../js/data.js'), { Track } = await import('../js/track.js'), { Race } = await import('../js/race.js');
+for (const m of MISSIONS) if (!process.argv[2] || process.argv.includes(m.id)) { const T = new Track(courseById(m.course)), def = carById(m.drive || (m.need < 4 ? 'kaido' : m.need < 9 ? 'corsa' : 'norden')), out = [];
+  for (const skill of [.82, .95]) { let w = 0; const why = {}; for (let seed = 1; seed <= 5; seed++) { const R = new Race({ track: T, works: [], breakables: [], mission: m, laps: 1, weather: m.weather, combat: true, traffic: true, assist: true, player: { def, up: {}, look: defaultLook(def) }, rivals: [], ammo: { rocket: 1 }, seed }); R.auto = true; R.autoSkill = skill; let t = 0; while (R.state !== 'done' && t < 300) { R.update(1 / 60, { throttle: 1, brake: 0, steer: 0 }); t += 1 / 60; } if (R.result?.won) w++; else { const k = (R.result?.why || 'none') + '@' + Math.round(R.t); why[k] = 1; } } out.push(`${skill}: ${w}/5 ${Object.keys(why).join(', ')}`); } console.log(m.id.padEnd(8), def.id, '\n   ' + out.join('\n   ')); }

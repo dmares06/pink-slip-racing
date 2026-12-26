@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node test/serve.mjs 8080",
+    "build": "node tools/build.mjs",
     "test": "node test/tracks.mjs && node test/sim.mjs"
   },
   "devDependencies": {

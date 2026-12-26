@@ -52,6 +52,9 @@ Ground photos: turf, sand, dirt, rocky (assets/tex)
 Ground photos: leaves, duff, trail, asphalt (assets/tex)
   From Poly Haven, CC0. https://polyhaven.com
 
+Fonts: Barlow and Barlow Condensed (assets/fonts)
+  By Jeremy Tribby. SIL Open Font License 1.1, see assets/fonts/OFL.txt.
+
 three.js (vendor/three)
   MIT license, see vendor/three/LICENSE.txt. https://threejs.org
 

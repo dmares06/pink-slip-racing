@@ -4,7 +4,7 @@ import { clamp, lerp } from './util.js';
 class Sound {
   constructor() { this.on = false; this.vol = .7; this.mus = .4; }
   start() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.ctx = new C(); this.master = c.createGain(); this.master.gain.value = this.vol; const comp = c.createDynamicsCompressor(); this.master.connect(comp); comp.connect(c.destination); this.musicBus = c.createGain(); this.musicBus.gain.value = this.mus * .5; this.musicBus.connect(comp);
     const n = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = n;
     const loop = (type, f, q) => { const s = c.createBufferSource(); s.buffer = n; s.loop = true; const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(b); b.connect(g); g.connect(this.master); s.start(); return { g, b }; };
@@ -12,6 +12,8 @@ class Sound {
     this.eng = this.voice(1); this.riv = this.voice(.5);
     const so = c.createOscillator(), sg = this.siren = c.createGain(), lf = c.createOscillator(), lg = c.createGain(); so.type = 'square'; so.frequency.value = 900; lf.frequency.value = .9; lg.gain.value = 330; lf.connect(lg); lg.connect(so.frequency); const sf = c.createBiquadFilter(); sf.type = 'lowpass'; sf.frequency.value = 1700; so.connect(sf); sf.connect(sg); sg.gain.value = 0; sg.connect(this.master); so.start(); lf.start(); this.on = true; this.music();
   }
+  // Silent while the game is in the background. iOS can refuse the wake-up; the next tap retries it.
+  sleep(on) { if (this.ctx) this.ctx[on ? 'suspend' : 'resume']().catch(() => {}); }
   voice(level) { const c = this.ctx, out = c.createGain(), lp = c.createBiquadFilter(), sh = c.createWaveShaper(), k = new Float32Array(256); out.gain.value = 0; for (let i = 0; i < 256; i++) { const x = i / 128 - 1; k[i] = Math.tanh(x * 2.6); } sh.curve = k; lp.type = 'lowpass'; lp.Q.value = 1.4; const os = [['sawtooth', 1, .42], ['sawtooth', .5, .5], ['square', .25, .22], ['triangle', 2.01, .16]].map(([t, m, g]) => { const o = c.createOscillator(), a = c.createGain(); o.type = t; a.gain.value = g; o.connect(a); a.connect(sh); o.start(); return { o, m }; }); const am = c.createGain(); am.gain.value = 1; sh.connect(lp); lp.connect(am); am.connect(out); out.connect(this.master); return { out, lp, os, level }; }
   tune(v, rpm, load, vol, ev, base) { const t = this.ctx.currentTime, f = ev ? 130 + rpm * 620 : base * (.55 + rpm * 2.3); v.os.forEach(({ o, m }) => o.frequency.setTargetAtTime(f * m, t, .025)); v.lp.frequency.setTargetAtTime(ev ? 1500 : 320 + rpm * 2300 * (.45 + load * .55), t, .04); v.out.gain.setTargetAtTime(vol * (ev ? .10 : .15 + rpm * .10) * (.55 + load * .45), t, .05); }
   // Called every frame during a race.
